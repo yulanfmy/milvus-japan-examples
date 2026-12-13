@@ -134,7 +134,7 @@ client.search(collection_name=text_collection, data=[q1], anns_field="blocks[emb
               limit=3, output_fields=fields, search_params=cosine, consistency_level="Strong")
 ```
 
-期待値：102/c01 = 1.0、101/c01 = 0.8、103/c01 = 0.6。最も似た振動の記述は102です。`id` は親の報告書ID、`offset` は要素の配列位置です。
+期待値：102/c01 = 1.0、101/c01 = 0.8、103/c01 = 0.6。最も似た振動の記述は102です。`doc_id` は親の報告書ID、`offset` は要素の配列位置です。
 
 ### 2.2 Grouping：報告書ごとに最良のチャンクを返す
 
@@ -174,7 +174,7 @@ doc_hits
 MaxSimは個々の一致要素のoffsetを返さないため、選択した報告書のIDに絞って各症状の根拠を再検索します。期待値は101のc01、c02、c03です。
 
 ```python
-doc_id = doc_hits[0][0]["id"]
+doc_id = doc_hits[0][0]["doc_id"]
 client.search(collection_name=text_collection, data=[q1, q2, q3], anns_field="blocks[emb]",
               filter=f"doc_id == {doc_id}", limit=1, output_fields=fields,
               search_params=cosine, consistency_level="Strong")
@@ -237,12 +237,12 @@ table_hits
 
 ```python
 hit = table_hits[0][0]
-parent = client.query(collection_name=context_collection, filter=f'doc_id == {hit["id"]}',
+parent = client.query(collection_name=context_collection, filter=f'doc_id == {hit["doc_id"]}',
                       output_fields=["title", "blocks"], consistency_level="Strong")[0]
 matched = parent["blocks"][hit["offset"]]
 for b in parent["blocks"]:
     if b["section"] == matched["section"]:
-        print(f'[{hit["id"]}/{b["block_id"]} p.{b["page"]}] {b["content"]}\n')
+        print(f'[{hit["doc_id"]}/{b["block_id"]} p.{b["page"]}] {b["content"]}\n')
 ```
 
 期待値：c05、t01、c06。StructArrayが文脈を自動理解するわけではなく、親IDとsectionからアプリが文脈を選びます。
@@ -264,12 +264,12 @@ image_hits
 
 ```python
 hit = image_hits[0][0]
-parent = client.query(collection_name=context_collection, filter=f'doc_id == {hit["id"]}',
+parent = client.query(collection_name=context_collection, filter=f'doc_id == {hit["doc_id"]}',
                       output_fields=["title", "blocks"], consistency_level="Strong")[0]
 photo = parent["blocks"][hit["offset"]]
 display(Image(filename=photo["asset"], width=150))
 for b in parent["blocks"]:
-    print(f'[{hit["id"]}/{b["block_id"]} p.{b["page"]}] {b["content"]}\n')
+    print(f'[{hit["doc_id"]}/{b["block_id"]} p.{b["page"]}] {b["content"]}\n')
 ```
 
 ### 3.4 図表の説明も文書スコアに寄与する
@@ -392,9 +392,9 @@ real_image_hits = client.search(collection_name=real_collection, data=[real_imag
                                 filter='element_filter(blocks, $[has_image] == true)', limit=3,
                                 output_fields=fields + ["blocks[asset]"], search_params=cosine, consistency_level="Strong")
 for hit in real_image_hits[0]:
-    parent = next(r for r in real_rows if r["doc_id"] == hit["id"])
+    parent = next(r for r in real_rows if r["doc_id"] == hit["doc_id"])
     photo = parent["blocks"][hit["offset"]]
-    print(hit["id"], hit["distance"], photo["content"])
+    print(hit["doc_id"], hit["distance"], photo["content"])
     display(Image(filename=photo["asset"], width=150))
 ```
 
