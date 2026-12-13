@@ -8,7 +8,7 @@
 
 **Query B（写真）**：現場で撮影した疑似故障箇所の写真。データベースに登録しない独立の画像を使います。
 
-![Query B：検索用画像（AI生成）](samples/query_damage.png)
+<img src="samples/query_damage.png" width="150" alt="Query B：検索用画像（AI生成）">
 
 検証するデータモデルは2つです。
 
@@ -45,14 +45,14 @@ print([(r["doc_id"], r["title"]) for r in rows])
 
 | ID | 過去の症状 | 報告された原因 | 写真 |
 |---|---|---|---|
-| 101 | 振動増加・異音・流量変化なし | 軸受摩耗 | ![101](samples/bearing_101.png) |
-| 102 | 振動増加・発熱 | 芯ずれ | ![102](samples/coupling_102.png) |
-| 103 | 振動増加・流量低下 | キャビテーション | ![103](samples/impeller_103.png) |
-| 104 | 異音・温度上昇 | 潤滑不良 | ![104](samples/bearing_104.png) |
+| 101 | 振動増加・異音・流量変化なし | 軸受摩耗 | <img src="samples/bearing_101.png" width="150" alt="101"> |
+| 102 | 振動増加・発熱 | 芯ずれ | <img src="samples/coupling_102.png" width="150" alt="102"> |
+| 103 | 振動増加・流量低下 | キャビテーション | <img src="samples/impeller_103.png" width="150" alt="103"> |
+| 104 | 異音・温度上昇 | 潤滑不良 | <img src="samples/bearing_104.png" width="150" alt="104"> |
 
 報告書101には振動推移図と修理前後の測定表もあります。
 
-![振動推移図](samples/vibration_trend.png)
+<img src="samples/vibration_trend.png" width="150" alt="振動推移図">
 
 | 測定項目 | 修理前 | 修理後 |
 |---|---:|---:|
@@ -245,7 +245,7 @@ for b in parent["blocks"]:
 独立したQuery画像は `samples/query_damage.png` です。登録データには入れません。まず画像空間の人工ベクトルで検索を検証します。画像ピクセルからEmbeddingを計算する手順は後半にあります。
 
 ```python
-display(Image(filename="samples/query_damage.png"))
+display(Image(filename="samples/query_damage.png", width=150))
 q_image = [1.0, 0.0, 0.0, 0.0]
 image_hits = client.search(collection_name=context_collection, data=[q_image], anns_field="blocks[image_emb]",
                            filter='element_filter(blocks, $[kind] == "figure")', limit=3,
@@ -260,7 +260,7 @@ hit = image_hits[0][0]
 parent = client.query(collection_name=context_collection, filter=f'doc_id == {hit["id"]}',
                       output_fields=["title", "blocks"], consistency_level="Strong")[0]
 photo = parent["blocks"][hit["offset"]]
-display(Image(filename=photo["asset"]))
+display(Image(filename=photo["asset"], width=150))
 for b in parent["blocks"]:
     print(f'[{hit["id"]}/{b["block_id"]} p.{b["page"]}] {b["content"]}\n')
 ```
@@ -385,7 +385,7 @@ for hit in real_image_hits[0]:
     parent = next(r for r in real_rows if r["doc_id"] == hit["id"])
     photo = parent["blocks"][hit["offset"]]
     print(hit["id"], hit["distance"], photo["content"])
-    display(Image(filename=photo["asset"]))
+    display(Image(filename=photo["asset"], width=150))
 ```
 
 ```python
