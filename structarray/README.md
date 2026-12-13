@@ -28,3 +28,7 @@ Entity-level Search（MaxSim）、Element-level Search、MATCH 系演算子、el
 コードの構文と人工ベクトルの期待値は確認済みですが、Milvus Server での実行および CLIP 推論は未検証です。期待結果は実測ログではありません。
 
 ご質問は [Milvus 日本ユーザー会 Slack](https://join.slack.com/t/milvus-japan/shared_invite/zt-4jndum9qd-yzoc8S9lWelrYpi5L6myfw) へ。
+
+## 関連ハンズオン
+
+- [Milvus 3.0 の StructArray を使ってみよう ― 文書の構造と文脈を活かした検索](./document_retrieval/)

@@ -1,0 +1,554 @@
+[
+  {
+    "doc_id": 101,
+    "equipment": "P-101",
+    "title": "軸受摩耗に関する故障修理報告書",
+    "blocks": [
+      {
+        "block_id": "c01",
+        "kind": "text",
+        "section": "symptom",
+        "page": 1,
+        "content": "冷却水循環ポンプの運転中、振動速度が徐々に上昇した。振動の推移は図1を参照。",
+        "asset": "",
+        "emb": [
+          0.8,
+          0,
+          0,
+          0.6
+        ],
+        "emb_list": [
+          0.8,
+          0,
+          0,
+          0.6
+        ],
+        "image_emb": null
+      },
+      {
+        "block_id": "f01",
+        "kind": "figure",
+        "section": "symptom",
+        "page": 1,
+        "content": "図1：運転中の振動速度が3.1から5.2 mm/sへ上昇し、修理後は2.1 mm/sとなった。",
+        "asset": "samples/vibration_trend.png",
+        "emb": [
+          0.96,
+          0,
+          0,
+          0.28
+        ],
+        "emb_list": [
+          0.96,
+          0,
+          0,
+          0.28
+        ],
+        "image_emb": null
+      },
+      {
+        "block_id": "c02",
+        "kind": "text",
+        "section": "symptom",
+        "page": 1,
+        "content": "軸受付近から断続的な異音が発生した。",
+        "asset": "",
+        "emb": [
+          0,
+          0.8,
+          0,
+          0.6
+        ],
+        "emb_list": [
+          0,
+          0.8,
+          0,
+          0.6
+        ],
+        "image_emb": null
+      },
+      {
+        "block_id": "c03",
+        "kind": "text",
+        "section": "symptom",
+        "page": 1,
+        "content": "異常発生時も流量に大きな変化はなかった。",
+        "asset": "",
+        "emb": [
+          0,
+          0,
+          0.8,
+          0.6
+        ],
+        "emb_list": [
+          0,
+          0,
+          0.8,
+          0.6
+        ],
+        "image_emb": null
+      },
+      {
+        "block_id": "c04",
+        "kind": "text",
+        "section": "cause",
+        "page": 2,
+        "content": "調査記録では軸受の転走面に剥離が確認された。図2を参照。原因は軸受摩耗と報告された。",
+        "asset": "",
+        "emb": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "emb_list": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "image_emb": null
+      },
+      {
+        "block_id": "f02",
+        "kind": "figure",
+        "section": "cause",
+        "page": 2,
+        "content": "図2：異音発生後の調査で撮影された軸受転走面の剥離状の損傷。",
+        "asset": "samples/bearing_101.png",
+        "emb": [
+          0,
+          0.96,
+          0,
+          0.28
+        ],
+        "emb_list": [
+          0,
+          0.96,
+          0,
+          0.28
+        ],
+        "image_emb": [
+          0.96,
+          0.28,
+          0,
+          0
+        ]
+      },
+      {
+        "block_id": "c05",
+        "kind": "text",
+        "section": "result",
+        "page": 3,
+        "content": "修理報告では軸受交換後に異音と振動が低下した。表1を参照。",
+        "asset": "",
+        "emb": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "emb_list": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "image_emb": null
+      },
+      {
+        "block_id": "t01",
+        "kind": "table",
+        "section": "result",
+        "page": 3,
+        "content": "表1：修理前後の測定記録\n| 項目 | 修理前 | 修理後 |\n|---|---:|---:|\n| 振動速度 RMS (mm/s) | 5.2 | 2.1 |\n| 流量 (m³/h) | 30.0 | 30.0 |",
+        "asset": "",
+        "emb": [
+          0.28,
+          0,
+          0.96,
+          0
+        ],
+        "emb_list": [
+          0.28,
+          0,
+          0.96,
+          0
+        ],
+        "image_emb": null
+      },
+      {
+        "block_id": "c06",
+        "kind": "text",
+        "section": "result",
+        "page": 3,
+        "content": "表1は同一測定位置・同一回転数での架空の記録であり、他設備の判定基準ではない。",
+        "asset": "",
+        "emb": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "emb_list": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "image_emb": null
+      }
+    ]
+  },
+  {
+    "doc_id": 102,
+    "equipment": "P-101",
+    "title": "芯ずれに関する故障修理報告書",
+    "blocks": [
+      {
+        "block_id": "c01",
+        "kind": "text",
+        "section": "symptom",
+        "page": 1,
+        "content": "冷却水循環ポンプの運転中に振動が徐々に増大し、カップリング付近の発熱が確認された。",
+        "asset": "",
+        "emb": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "emb_list": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "image_emb": null
+      },
+      {
+        "block_id": "c02",
+        "kind": "text",
+        "section": "cause",
+        "page": 2,
+        "content": "調査記録では芯ずれが原因と報告された。図1はカップリングの状態。",
+        "asset": "",
+        "emb": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "emb_list": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "image_emb": null
+      },
+      {
+        "block_id": "f01",
+        "kind": "figure",
+        "section": "cause",
+        "page": 2,
+        "content": "図1：カップリングの損傷状況。",
+        "asset": "samples/coupling_102.png",
+        "emb": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "emb_list": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "image_emb": [
+          0.28,
+          0.96,
+          0,
+          0
+        ]
+      },
+      {
+        "block_id": "c03",
+        "kind": "text",
+        "section": "result",
+        "page": 3,
+        "content": "過去の記録では芯出し調整後に振動が低下した。",
+        "asset": "",
+        "emb": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "emb_list": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "image_emb": null
+      },
+      {
+        "block_id": "t01",
+        "kind": "table",
+        "section": "result",
+        "page": 3,
+        "content": "表1：振動速度 RMS は修理前6.0、修理後2.8 mm/s。",
+        "asset": "",
+        "emb": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "emb_list": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "image_emb": null
+      }
+    ]
+  },
+  {
+    "doc_id": 103,
+    "equipment": "P-102",
+    "title": "キャビテーションに関する故障修理報告書",
+    "blocks": [
+      {
+        "block_id": "c01",
+        "kind": "text",
+        "section": "symptom",
+        "page": 1,
+        "content": "運転中の振動増加と流量低下を確認した。",
+        "asset": "",
+        "emb": [
+          0.6,
+          0,
+          0,
+          0.8
+        ],
+        "emb_list": [
+          0.6,
+          0,
+          0,
+          0.8
+        ],
+        "image_emb": null
+      },
+      {
+        "block_id": "c02",
+        "kind": "text",
+        "section": "cause",
+        "page": 2,
+        "content": "調査記録ではキャビテーションが原因と報告された。図1を参照。",
+        "asset": "",
+        "emb": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "emb_list": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "image_emb": null
+      },
+      {
+        "block_id": "f01",
+        "kind": "figure",
+        "section": "cause",
+        "page": 2,
+        "content": "図1：インペラ表面の損傷状況。",
+        "asset": "samples/impeller_103.png",
+        "emb": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "emb_list": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "image_emb": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "block_id": "c03",
+        "kind": "text",
+        "section": "result",
+        "page": 3,
+        "content": "過去の記録では吸込側の調査と改善後に流量が回復した。",
+        "asset": "",
+        "emb": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "emb_list": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "image_emb": null
+      },
+      {
+        "block_id": "t01",
+        "kind": "table",
+        "section": "result",
+        "page": 3,
+        "content": "表1：流量は修理前22、修理後30 m³/h。",
+        "asset": "",
+        "emb": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "emb_list": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "image_emb": null
+      }
+    ]
+  },
+  {
+    "doc_id": 104,
+    "equipment": "P-103",
+    "title": "潤滑不良に関する故障修理報告書",
+    "blocks": [
+      {
+        "block_id": "c01",
+        "kind": "text",
+        "section": "symptom",
+        "page": 1,
+        "content": "軸受付近から異音が発生し、温度も上昇した。",
+        "asset": "",
+        "emb": [
+          0,
+          0.9,
+          0,
+          0.43588989435406733
+        ],
+        "emb_list": [
+          0,
+          0.9,
+          0,
+          0.43588989435406733
+        ],
+        "image_emb": null
+      },
+      {
+        "block_id": "c02",
+        "kind": "text",
+        "section": "cause",
+        "page": 2,
+        "content": "調査記録では潤滑不良が原因と報告された。図1を参照。",
+        "asset": "",
+        "emb": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "emb_list": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "image_emb": null
+      },
+      {
+        "block_id": "f01",
+        "kind": "figure",
+        "section": "cause",
+        "page": 2,
+        "content": "図1：軸受の変色状況。",
+        "asset": "samples/bearing_104.png",
+        "emb": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "emb_list": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "image_emb": [
+          0.6,
+          0,
+          0,
+          0.8
+        ]
+      },
+      {
+        "block_id": "c03",
+        "kind": "text",
+        "section": "result",
+        "page": 3,
+        "content": "過去の記録では潤滑状態の改善後に温度が低下した。",
+        "asset": "",
+        "emb": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "emb_list": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "image_emb": null
+      },
+      {
+        "block_id": "t01",
+        "kind": "table",
+        "section": "result",
+        "page": 3,
+        "content": "表1：温度は対応前78、対応後55℃。",
+        "asset": "",
+        "emb": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "emb_list": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "image_emb": null
+      }
+    ]
+  }
+]
