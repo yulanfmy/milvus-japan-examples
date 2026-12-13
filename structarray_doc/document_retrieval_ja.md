@@ -15,7 +15,7 @@
 - A：1報告書 = 1 Entity。本文チャンクを1つの StructArray に保存する。
 - B：1報告書 = 1 Entity。本文・図（写真やグラフ）・表を同じ StructArray に保存し、原文の順序と関連セクションを保持する。
 
-対象：Milvus OSS 3.0.7 / PyMilvus 3.0.4。Zilliz Cloud は各機能に対応した環境を用意してください。サンプル文書・数値・画像はすべて架空またはAI生成です。故障診断や修理手順の正しさを検証するものではありません。まず人工ベクトルで検索の違いを確認し、最後に任意で実際のモデルを試します。サーバー上の動作およびモデル推論は未検証で、期待値は実測ログではありません。
+本記事では Zilliz Cloud と PyMilvus 3.0.4 を使用します。Milvus OSS 3.0.7 でも実行できる構成とし、接続コードをコメントアウトして記載しています。サンプル文書・数値・画像はすべて架空またはAI生成です。故障診断や修理手順の正しさを検証するものではありません。まず人工ベクトルで検索の違いを確認し、最後に任意で実際のモデルを試します。サーバー上の動作およびモデル推論は未検証で、期待値は実測ログではありません。
 
 ## 0. 実行環境
 Notebook と `samples/` を同じディレクトリに置き、上から順に実行します。既に SDK が入っていればインストールは不要です。
@@ -32,8 +32,14 @@ from pymilvus import MilvusClient, DataType, AnnSearchRequest, RRFRanker
 from pymilvus.client.embedding_list import EmbeddingList
 from IPython.display import display, Image
 
-client = MilvusClient(uri=os.getenv("ZILLIZ_URI", "http://localhost:19530"),
-                      token=os.getenv("ZILLIZ_TOKEN", ""))
+# Zilliz Cloud
+client = MilvusClient(
+    uri=os.environ["ZILLIZ_URI"],
+    token=os.environ["ZILLIZ_TOKEN"],
+)
+
+# Milvus OSS 3.0.7（利用する場合は上の接続コードをコメントアウト）
+# client = MilvusClient(uri="http://localhost:19530")
 suffix = uuid4().hex[:8]
 text_collection = "fault_text_" + suffix
 context_collection = "fault_context_" + suffix
@@ -70,7 +76,7 @@ Flat Schema                  StructArray
 ...                              c04 / 原因 / vector, ... ]
 ```
 
-`block_id` は安定した引用ID、`kind` は text / figure / table、`section` と `page` は関連文脈と原文位置、`asset` は PNG の参照先です。`emb` と `emb_list` は同一のテキストベクトルですが、[現行のIndex仕様](https://milvus.io/docs/index-structarray-fields.md)では2種類の検索モードに別々のサブフィールドが必要です。`image_emb` は独立した画像ベクトル空間です。画像を持たない要素（グラフは説明テキストのみ）では `None` とします。3.0.6以降の要素単位NULLを利用し、通常の COSINE で検索します。NULLの要素は索引・検索の対象外です。MAX_SIM はこのNULL許容フィールドに使えません。
+`block_id` は安定した引用ID、`kind` は text / figure / table、`section` と `page` は関連文脈と原文位置、`asset` は PNG の参照先です。`emb` と `emb_list` は同一のテキストベクトルですが、[現行のIndex仕様](https://milvus.io/docs/index-structarray-fields.md)では2種類の検索モードに別々のサブフィールドが必要です。`image_emb` は独立した画像ベクトル空間です。`has_image` は有効な画像ベクトルの有無を示します。写真以外の要素（本文・表・説明テキストのみのグラフ）には非ゼロのダミーベクトル `[0.0, 0.0, 0.0, 1.0]` を格納し、`has_image=False` とします。画像検索と Hybrid Search の画像リクエストでは必ず `element_filter(blocks, $[has_image] == true)` を指定し、ダミーベクトルを検索対象から除外します。今回の環境では要素単位NULLを利用せず、互換性を優先します。要素単位NULLに対応したSDK・サーバーでは、ダミーベクトルの代わりにNULLを利用できる場合があります。
 
 AとBは同じ Schema を使い、Aには本文だけ、Bには図表も登録します。比較のための2 Collectionであり、本番で両方を持つ必要はありません。
 
@@ -86,7 +92,8 @@ block.add_field("page", DataType.INT64)
 block.add_field("content", DataType.VARCHAR, max_length=4096)
 block.add_field("emb", DataType.FLOAT_VECTOR, dim=4)
 block.add_field("emb_list", DataType.FLOAT_VECTOR, dim=4)
-block.add_field("image_emb", DataType.FLOAT_VECTOR, dim=4, nullable=True)
+block.add_field("image_emb", DataType.FLOAT_VECTOR, dim=4)
+block.add_field("has_image", DataType.BOOL)
 schema.add_field("blocks", DataType.ARRAY, element_type=DataType.STRUCT,
                  struct_schema=block, max_capacity=32)
 
@@ -188,7 +195,7 @@ client.search(collection_name=text_collection, data=[q1, q2, q3], anns_field="bl
   c06  text    p.3  result  ──┘ 測定条件
 ```
 
-図表も独立した検索要素にします。図や表の説明テキストにはテキストベクトルを付与し、故障写真には画像ベクトルも付与します。本文・表・グラフに画像ベクトルは不要です。PNGバイナリはDBに格納せず、参照先を保存します。関連本文の判定は自動ではなく、アプリが `section` などを使います。
+図表も独立した検索要素にします。図や表の説明テキストにはテキストベクトルを付与し、故障写真には画像ベクトルも付与します。本文・表・グラフには有効な画像ベクトルがないため、ダミーベクトルを格納し、has_image=False とします。PNGバイナリはDBに格納せず、参照先を保存します。関連本文の判定は自動ではなく、アプリが `section` などを使います。
 
 ```python
 client.insert(collection_name=context_collection, data=rows)
@@ -248,12 +255,12 @@ for b in parent["blocks"]:
 display(Image(filename="samples/query_damage.png", width=150))
 q_image = [1.0, 0.0, 0.0, 0.0]
 image_hits = client.search(collection_name=context_collection, data=[q_image], anns_field="blocks[image_emb]",
-                           filter='element_filter(blocks, $[kind] == "figure")', limit=3,
+                           filter='element_filter(blocks, $[has_image] == true)', limit=3,
                            output_fields=fields + ["blocks[asset]"], search_params=cosine, consistency_level="Strong")
 image_hits
 ```
 
-期待値：101/f02（0.96）、104/f01（0.6）、102/f01（0.28）。画像検索の後、報告書を取得します。画像の類似度は原因の確定を意味しません。
+`has_image=True` の要素のみを検索します。期待値：101/f02（0.96）、104/f01（0.6）、102/f01（0.28）。画像検索の後、報告書を取得します。画像の類似度は原因の確定を意味しません。
 
 ```python
 hit = image_hits[0][0]
@@ -281,7 +288,7 @@ client.search(collection_name=context_collection, data=[query], anns_field="bloc
 ```python
 text_req = AnnSearchRequest(data=[query], anns_field="blocks[emb_list]", param=maxsim, limit=4)
 image_req = AnnSearchRequest(data=[q_image], anns_field="blocks[image_emb]", param=cosine,
-                             expr='element_filter(blocks, $[kind] == "figure")', limit=4)
+                             expr='element_filter(blocks, $[has_image] == true)', limit=4)
 client.hybrid_search(collection_name=context_collection, reqs=[text_req, image_req],
                      ranker=RRFRanker(), limit=4, output_fields=["title"], consistency_level="Strong")
 ```
@@ -316,11 +323,13 @@ for r in real_rows:
     for b, vec in zip(r["blocks"], text_vectors):
         b["emb"] = vec
         b["emb_list"] = vec
-        if b["image_emb"] is not None:
+        if b["has_image"]:
             inputs = processor(images=PILImage.open(b["asset"]).convert("RGB"), return_tensors="pt")
             with torch.no_grad():
                 feat = image_model(**inputs).image_embeds
             b["image_emb"] = torch.nn.functional.normalize(feat, dim=-1)[0].tolist()
+        else:
+            b["image_emb"] = [0.0] * 511 + [1.0]
 
 real_q = text_model.encode("query: " + query_text, normalize_embeddings=True).tolist()
 real_parts = text_model.encode(["query: " + t for t in query_texts], normalize_embeddings=True).tolist()
@@ -334,7 +343,7 @@ real_image_q = torch.nn.functional.normalize(feat, dim=-1)[0].tolist()
 print(len(real_q), len(real_image_q))
 ```
 
-Schemaのベクトル次元だけを変え、同じStructArrayの設計でデータを投入します。
+Schemaのベクトル次元を変え、画像のない要素にも512次元の非ゼロダミーベクトルを設定し、同じStructArrayの設計でデータを投入します。
 
 ```python
 real_collection = "fault_real_" + suffix
@@ -349,7 +358,8 @@ block.add_field("page", DataType.INT64)
 block.add_field("content", DataType.VARCHAR, max_length=4096)
 block.add_field("emb", DataType.FLOAT_VECTOR, dim=384)
 block.add_field("emb_list", DataType.FLOAT_VECTOR, dim=384)
-block.add_field("image_emb", DataType.FLOAT_VECTOR, dim=512, nullable=True)
+block.add_field("image_emb", DataType.FLOAT_VECTOR, dim=512)
+block.add_field("has_image", DataType.BOOL)
 schema.add_field("blocks", DataType.ARRAY, element_type=DataType.STRUCT,
                  struct_schema=block, max_capacity=32)
 
@@ -379,7 +389,7 @@ client.search(collection_name=real_collection, data=[real_query], anns_field="bl
 
 ```python
 real_image_hits = client.search(collection_name=real_collection, data=[real_image_q], anns_field="blocks[image_emb]",
-                                filter='element_filter(blocks, $[kind] == "figure")', limit=3,
+                                filter='element_filter(blocks, $[has_image] == true)', limit=3,
                                 output_fields=fields + ["blocks[asset]"], search_params=cosine, consistency_level="Strong")
 for hit in real_image_hits[0]:
     parent = next(r for r in real_rows if r["doc_id"] == hit["id"])
@@ -391,7 +401,7 @@ for hit in real_image_hits[0]:
 ```python
 text_req = AnnSearchRequest(data=[real_query], anns_field="blocks[emb_list]", param=maxsim, limit=4)
 image_req = AnnSearchRequest(data=[real_image_q], anns_field="blocks[image_emb]", param=cosine,
-                             expr='element_filter(blocks, $[kind] == "figure")', limit=4)
+                             expr='element_filter(blocks, $[has_image] == true)', limit=4)
 client.hybrid_search(collection_name=real_collection, reqs=[text_req, image_req],
                      ranker=RRFRanker(), limit=4, output_fields=["title"], consistency_level="Strong")
 ```
